@@ -35,28 +35,6 @@ auth/credentials.json
 
 
 # ==========================================
-# AI Coding Assistant 
-# ==========================================
-# Claude Code
-.claude/
-CLAUDE.md
-CLAUDE.local.md
-.mcp.json
-.worktreeinclude
-
-# Only if Claude Code is the one using it
-AGENTS.md
-
-
-
-
-
-
-
-
-
-
-# ==========================================
 # IDEs
 # ==========================================
 .vscode/
@@ -71,6 +49,23 @@ AGENTS.md
 # ==========================================
 trial.py
 trial/
+
+
+
+
+
+# ==========================================
+# AI Coding Assistant 
+# ==========================================
+# Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+.worktreeinclude
+
+# Only if Claude Code is the one using it
+AGENTS.md
 
 
 
