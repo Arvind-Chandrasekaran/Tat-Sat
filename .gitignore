@@ -34,6 +34,23 @@ auth/credentials.json
 
 
 
+# ==========================================
+# AI Agent
+# ==========================================
+# Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+.worktreeinclude
+
+# Only if Claude Code is the one using it
+AGENTS.md
+
+
+
+
+
 
 
 
