@@ -6,8 +6,8 @@ The database runs on Supabase. Its structure is versioned here with Alembic, and
 | Path | What it is |
 | --- | --- |
 | `models.py` | SQLAlchemy models for the `domain` schema |
-| `alembic/versions/` | The migrations, one file per change |
-| `alembic/env.py` | Connects using `DATABASE_URL`; limits Alembic to our schemas |
+| `alembic/versions/` | The migrations, one file per change. It shows all the versions database schemas that existed stamp 0001 is the first baseline that was added from the manual edit done on dashboard|
+| `alembic/env.py` | Connects using `DATABASE_URL`; limits Alembic to our schemas. `DATABASE_URL` is the direct connection by passing the postgREST API / data API. This direct connection is not HTTP but built using tcp sockets  |
 | `schema.sql` | Generated snapshot of the full structure, for review and drift checks |
 | `dump_schema.sh` | Produces that snapshot from a live database. Used to compare and/or updates schema.sql (read-only, needs Docker) |
 
