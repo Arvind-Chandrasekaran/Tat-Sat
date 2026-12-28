@@ -9,7 +9,7 @@ The database runs on Supabase. Its structure is versioned here with Alembic, and
 | `alembic/versions/` | The migrations, one file per change |
 | `alembic/env.py` | Connects using `DATABASE_URL`; limits Alembic to our schemas |
 | `schema.sql` | Generated snapshot of the full structure, for review and drift checks |
-| `dump_schema.sh` | Produces that snapshot from a live database (read-only, needs Docker) |
+| `dump_schema.sh` | Produces that snapshot from a live database. Used to compare and/or updates schema.sql (read-only, needs Docker) |
 
 ## Setup
 
@@ -63,6 +63,32 @@ buckets are data, not structure: create the `post_media` bucket by hand there.
 7. Commit the model, migration and snapshot together.
 
 `.venv/bin/alembic downgrade -1` undoes the last migration. The baseline refuses to be undone.
+
+## Compare the live database with local
+
+Both commands only read from the database at `DATABASE_URL`.
+
+Full comparison, including functions, triggers, row level security, grants and policies
+(needs Docker). No output and no error means they match:
+
+```bash
+./dump_schema.sh | diff schema.sql -
+```
+
+Lines starting with `<` are only in Git (`schema.sql`). Lines starting with `>` are only in
+the live database.
+
+Quick comparison of `models.py` with the database (tables, columns, keys; no Docker):
+
+```bash
+.venv/bin/alembic check
+```
+
+After applying a migration, update the snapshot. (must be done manually after migration):
+
+```bash
+./dump_schema.sh > schema.sql
+```
 
 ## Rules
 
