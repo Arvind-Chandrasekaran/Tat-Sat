@@ -26,6 +26,7 @@ env/
 # ==========================================
 .env
 .env.*
+!.env.example
 .env_load.py
 auth/credentials.json
 
@@ -64,8 +65,10 @@ CLAUDE.local.md
 .mcp.json
 .worktreeinclude
 
-# Only if Claude Code is the one using it
-AGENTS.md
+
+
+
+
 
 
 
