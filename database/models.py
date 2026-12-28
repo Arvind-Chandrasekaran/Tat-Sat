@@ -104,6 +104,8 @@ class User(Base):
     )
 
 
+
+
 class Post(Base):
     __tablename__ = "posts"
     __table_args__ = (
