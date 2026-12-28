@@ -45,13 +45,13 @@ BEGIN
     )
     VALUES (
         NEW.id,
-        -- Extracts 'username' from metadata if passed at signup; falls back to email prefix or UUID
+        -- Use the username sent at signup, or the part of the email before the @
         COALESCE(
             NEW.raw_user_meta_data->>'username',
             split_part(NEW.email, '@', 1)
         ),
-        -- Default status for new users (adjust 'active' to match your enum/check constraint)
-        COALESCE(NEW.raw_user_meta_data->>'status', 'active'),
+        -- Always active: users must not choose their own status
+        'active'::domain.user_status,
         NEW.created_at
     )
     ON CONFLICT (id) DO NOTHING;
