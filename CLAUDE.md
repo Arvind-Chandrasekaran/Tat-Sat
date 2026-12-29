@@ -27,7 +27,7 @@ Build an MVP for an early-stage startup: a social media platform similar to Twit
 
 ## Engineering priorities
 
-Work through these areas in this order of focus. When trade-offs conflict, the earlier item takes precedence.
+Work through these areas in this order of focus.
 
 1. **Low-level design:** module boundaries, data models, function contracts, naming, and code structure.
 2. **Security:** authentication and authorization, input sanitization, secret handling, least-privilege database access, and protection of user data.
@@ -37,12 +37,8 @@ Work through these areas in this order of focus. When trade-offs conflict, the e
    - Data integrity: database constraints, foreign keys, and transactions where needed.
    - Idempotency for operations that clients, queues or workers may retry.
    - Timeouts, retries with backoff, and graceful degradation for external calls (including AI providers).
-   - Rate limiting and abuse protection.
-   - Logging and observability: structured logs, traceable request IDs.
-   - Safe, versioned database migrations with Alembic.
-   - Automated tests for core logic and validation rules.
-4. **High-level design:** service decomposition, data flow, queue usage, graph storage and traversal approach, and scalability (how the system grows with users, posts, and edges).
-5. **Performance:** query efficiency, indexing, caching, and latency of graph operations and AI calls.
+4. **High-level design:** scalability 
+5. **Performance:** low latency and high throughput. 
 
 
 ## Scope: ignore the existing services
@@ -74,8 +70,7 @@ Do not commit any secret of the project from Supabase, deployment, or any other 
 
 ## Workflow
 
-When a feature is discussed, make a plan, and explain the design and design-choices it to me before implementing it. Keep explanations crisp and quick: state the options, the one recommended, and the reason in a few lines. 
-
+When a feature is discussed, make design and explain the design choices to me before implementing it. Keep explanations crisp and quick: state the options, the one recommended, and the reason in a few lines. 
 Cover the choices that matter, discussed in engineering principles. 
 
 Do not make these choices silently. Explain them, then in short and crisp manner. 
