@@ -25,22 +25,6 @@ Build an MVP for an early-stage startup: a social media platform similar to Twit
 - **Hosting and deployment:** Backend with Railway
 
 
-## Engineering priorities
-
-Work through these areas in this order of focus.
-
-1. **Low-level design:** module boundaries, data models, function contracts, naming, and code structure.
-2. **Security:** authentication and authorization, input sanitization, secret handling, least-privilege database access, and protection of user data.
-3. **Reliability:**
-   - Schema validation and type validation at every system boundary (requests, queue messages, database rows, AI outputs).
-   - Error handling: typed errors, no silent failures, clear error responses.
-   - Data integrity: database constraints, foreign keys, and transactions where needed.
-   - Idempotency for operations that clients, queues or workers may retry.
-   - Timeouts, retries with backoff, and graceful degradation for external calls (including AI providers).
-4. **High-level design:** scalability 
-5. **Performance:** low latency and high throughput. 
-
-
 ## Scope: ignore the existing services
 
 Do not read, modify, extend, import from, or use it as a reference or pattern. Treat these paths as if they are implemented and not be touched:
@@ -75,4 +59,20 @@ Cover the choices that matter, discussed in engineering principles.
 
 Do not make these choices silently. Explain them, then in short and crisp manner. 
 
+
+
+
+## Engineering Principles 
+Prefer simple code over complexity. 
+
+1. **Low-level design:** module boundaries, data models, function contracts, naming, and code structure.
+2. **Security:** authentication and authorization, input sanitization, secret handling, least-privilege database access, and protection of user data.
+3. **Reliability:**
+   - Schema validation and type validation at every system boundary (requests, queue messages, database rows, AI outputs).
+   - Error handling: typed errors, no silent failures, clear error responses.
+   - Data integrity: database constraints, foreign keys, and transactions where needed.
+   - Idempotency for operations that clients, queues or workers may retry.
+   - Timeouts, retries with backoff, and graceful degradation for external calls (including AI providers).
+4. **High-level design:** scalability 
+5. **Performance:** low latency and high throughput. 
 
