@@ -64,6 +64,7 @@ Do not make these choices silently. Explain them, then in short and crisp manner
 ## Engineering Principles 
 Prefer simple code over complexity. 
 
+0. Prefer the simplest design that fully meets the requirements. Don't add abstractions, layers, config options or dependencies for needs we don't have yet. Simple doesn't mean cutting corners: still handle errors and edge cases, validate input, write tests and keep the code readable. If you think extra complexity is justified, explain why before adding it.
 1. **Low-level design:** module boundaries, data models, function contracts, naming, and code structure.
 2. **Security:** authentication and authorization, input sanitization, secret handling, least-privilege database access, and protection of user data.
 3. **Reliability:**
@@ -74,4 +75,5 @@ Prefer simple code over complexity.
    - Timeouts, retries with backoff, and graceful degradation for external calls (including AI providers).
 4. **High-level design:** scalability 
 5. **Performance:** low latency and high throughput. 
+
 
