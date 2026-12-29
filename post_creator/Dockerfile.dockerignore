@@ -1,0 +1,5 @@
+*
+!database/models.py
+!post_creator/requirements.txt
+!post_creator/app
+**/__pycache__
