@@ -20,9 +20,8 @@ Build an MVP for an early-stage startup: a social media platform similar to Twit
 - **Backend:** Python, FastAPI
 - **Messaging queue:** Redis.
 - **Database:** PostgreSQL hosted on Supabase, accessed through SQLAlchemy, with schema changes managed by Alembic migrations.
-- **Object storage:** Supabase Storage (used for post media).
-- **Frontend:** not decided yet. It will be chosen later, based on what the MVP needs.
-- **Hosting and deployment:** Backend with Railway
+- **Object storage:** Supabase Storage accessed trhough Supabase Client.
+- **Hosting and deployment:** Backend on Railway
 
 
 ## Scope: ignore the existing services
