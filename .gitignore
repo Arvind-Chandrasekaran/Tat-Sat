@@ -61,11 +61,25 @@ trial/
 # AI Coding Assistant 
 # ==========================================
 # Claude Code
-.claude/
-CLAUDE.md
+# Only personal, local, or secret-bearing files are ignored below.
+# Shared config is intentionally NOT ignored so the team gets it:
+#   CLAUDE.md, .claude/settings.json, .claude/commands/,
+#   .claude/agents/, .claude/skills/, .worktreeinclude
+
+# Personal permission approvals made during sessions ("don't ask again").
+# Differs per developer, so committing it would leak one person's settings to everyone.
+.claude/settings.local.json
+
+# Personal notes and preferences for one developer. Not meant for the team.
 CLAUDE.local.md
+
+# Git worktrees created by Claude Code sessions. They are full local
+# working copies of the repo, not project source, and would duplicate the tree.
+.claude/worktrees/
+
+# MCP server config. Often holds API tokens, keys or machine-specific paths,
+# so it stays local. Remove this line only after confirming it is secret-free.
 .mcp.json
-.worktreeinclude
 
 
 

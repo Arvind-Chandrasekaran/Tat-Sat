@@ -15,7 +15,7 @@ defaults:
 
 jobs:
 
-  # First we set up the environment for test like docker and then we run test
+  # First we set up the environment for test (similar to how we do in docker) and then we run test
   # we could have build the container and then used the container for test but this simpler version is fine for what is being done
 
   test:

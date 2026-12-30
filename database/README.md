@@ -64,6 +64,14 @@ buckets are data, not structure: create the `post_media` bucket by hand there.
 
 `.venv/bin/alembic downgrade -1` undoes the last migration. The baseline refuses to be undone.
 
+## Set the password of a service role
+
+Migrations create service roles such as `post_creator` without a password, so no secret
+reaches Git. After applying the migration, open `psql` with the connection string from
+`.env` and run `\password post_creator`. It asks for the password and sends only its hash.
+
+The service then connects through the session pooler as `post_creator.<project-ref>`.
+
 ## Compare the live database with local
 
 Both commands only read from the database at `DATABASE_URL`.
