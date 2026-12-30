@@ -15,13 +15,14 @@ Build an MVP for an early-stage startup: a social media platform similar to Twit
   - **AI-driven approaches**: connections inferred by models.
 - The core product is the post graph plus the features built on top of it.
 
+
 ## Tech stack
 
-- **Backend:** Python, FastAPI
-- **Messaging queue:** Redis.
+- **Backend:** Python, FastAPI hosted on Railway
+- **Messaging queue:** Redis hostes on Railway
 - **Database:** PostgreSQL hosted on Supabase, accessed through SQLAlchemy, with schema changes managed by Alembic migrations.
 - **Object storage:** Supabase Storage accessed trhough Supabase Client.
-- **Hosting and deployment:** Backend on Railway
+
 
 
 ## Scope: ignore the existing services
@@ -45,35 +46,49 @@ The implementation style of these services is **not** a pattern to follow. Do no
 
 
 
+
 ## Secrets
 Do not commit any secret of the project from Supabase, deployment, or any other source.
 
 
 
 
-## Workflow
+## Claude Code Workflow
 
-When a feature is discussed, make design and explain the design choices to me before implementing it. Keep explanations crisp and quick: state the options, the one recommended, and the reason in a few lines. 
-Cover the choices that matter, discussed in engineering principles. 
+Build every feature top-down, one step at a time: explain, wait for my reply, then implement. Never build a whole feature or service in one go.
 
-Do not make these choices silently. Explain them, then in short and crisp manner. 
+### 1. High-level design (no code)
+
+- Show the **nodes** of the feature (e.g. client, backend service, object storage, database) and how data flows between them.
+- Mark each node as *to build* or *already exists*. Existing infrastructure (Supabase Storage, the Supabase database) is used, not rebuilt.
+- Justify the design choices and propose the order of implementation.
+- Stop. I give my opinion if needed. Implement only after I approve.
+
+### 2. Implement one node at a time
+
+Work on one node only. Finish and improve it before moving to the next. 
+
+### 3. Low-level design within a node
+
+- List the files the node needs and what each one does.
+- Then build them in top-down order. 
+- Before each step, explain what you are about to write and why. After it, say how to check it works, then stop until I say to continue.
+
+### Explanations
+
+Keep them crisp and quick: the options, the one you recommend, and the reason in a few lines. Cover the choices that matter, in terms of engineering principles.
+
+### Simplicity
+
+- Prefer the simplest design that fully meets the requirements. No abstractions, layers, config options or files for needs we don't have yet.
+- Simple doesn't mean cutting corners: handle errors and edge cases, validate input, write tests with each step and keep the code readable.
+- If extra complexity is justified, explain why and wait for my approval before adding it.
 
 
 
 
-## Engineering Principles 
-Prefer simple code over complexity. 
 
-0. Prefer the simplest design that fully meets the requirements. Don't add abstractions, layers, config options or dependencies for needs we don't have yet. Simple doesn't mean cutting corners: still handle errors and edge cases, validate input, write tests and keep the code readable. If you think extra complexity is justified, explain why before adding it.
-1. **Low-level design:** module boundaries, data models, function contracts, naming, and code structure.
-2. **Security:** authentication and authorization, input sanitization, secret handling, least-privilege database access, and protection of user data.
-3. **Reliability:**
-   - Schema validation and type validation at every system boundary (requests, queue messages, database rows, AI outputs).
-   - Error handling: typed errors, no silent failures, clear error responses.
-   - Data integrity: database constraints, foreign keys, and transactions where needed.
-   - Idempotency for operations that clients, queues or workers may retry.
-   - Timeouts, retries with backoff, and graceful degradation for external calls (including AI providers).
-4. **High-level design:** scalability 
-5. **Performance:** low latency and high throughput. 
+
+
 
 

@@ -1,6 +1,0 @@
--r requirements.txt
-alembic==1.20.1
-python-dotenv==1.2.5
-pytest==9.2.0
-fakeredis==2.42.1
-pixeltable-pgserver==0.7.2

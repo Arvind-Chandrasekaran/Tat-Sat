@@ -139,6 +139,8 @@ ALTER TABLE ONLY domain.post_links
     ADD CONSTRAINT post_links_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY domain.post_links_users
     ADD CONSTRAINT post_links_users_pkey PRIMARY KEY (link_id, user_id);
+ALTER TABLE ONLY domain.post_media
+    ADD CONSTRAINT post_media_post_id_display_order_key UNIQUE (post_id, display_order);
 ALTER TABLE ONLY domain.posts
     ADD CONSTRAINT posts_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY domain.posts
@@ -166,15 +168,24 @@ ALTER TABLE ONLY domain.posts
     ADD CONSTRAINT posts_user_id_fkey FOREIGN KEY (user_id) REFERENCES domain.users(id);
 ALTER TABLE ONLY domain.users
     ADD CONSTRAINT users_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id);
+CREATE POLICY post_creator_insert ON domain.post_media FOR INSERT TO post_creator WITH CHECK (true);
+CREATE POLICY post_creator_insert ON domain.posts FOR INSERT TO post_creator WITH CHECK (true);
+CREATE POLICY post_creator_select ON domain.post_media FOR SELECT TO post_creator USING (true);
+CREATE POLICY post_creator_select ON domain.posts FOR SELECT TO post_creator USING (true);
+CREATE POLICY post_creator_select ON domain.users FOR SELECT TO post_creator USING (true);
 ALTER TABLE domain.post_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE domain.post_links_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE domain.post_media ENABLE ROW LEVEL SECURITY;
 ALTER TABLE domain.posts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE domain.users ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA domain TO service_role;
+GRANT USAGE ON SCHEMA domain TO post_creator;
 GRANT ALL ON TABLE domain.post_media TO service_role;
+GRANT SELECT,INSERT ON TABLE domain.post_media TO post_creator;
 GRANT ALL ON TABLE domain.posts TO service_role;
+GRANT SELECT,INSERT ON TABLE domain.posts TO post_creator;
 GRANT ALL ON TABLE domain.users TO service_role;
+GRANT SELECT ON TABLE domain.users TO post_creator;
 CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION domain.handle_new_user();
 POLICY "service_rol wcg0p1_0" ON storage.objects PERMISSIVE FOR INSERT TO {service_role} USING () WITH CHECK ((bucket_id = 'post_media'::text));
 POLICY "service_rol wcg0p1_1" ON storage.objects PERMISSIVE FOR SELECT TO {service_role} USING ((bucket_id = 'post_media'::text)) WITH CHECK ();

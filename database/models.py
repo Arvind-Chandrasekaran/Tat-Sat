@@ -153,6 +153,9 @@ class PostMedia(Base):
         CheckConstraint(
             "display_order >= 1 AND display_order <= 4", name="post_media_display_order_check"
         ),
+        UniqueConstraint(
+            "post_id", "display_order", name="post_media_post_id_display_order_key"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
