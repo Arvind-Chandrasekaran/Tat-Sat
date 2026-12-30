@@ -81,7 +81,7 @@ Keep them crisp and quick: the options, the one you recommend, and the reason in
 ### Simplicity
 
 - Prefer the simplest design that fully meets the requirements. No abstractions, layers, config options or files for needs we don't have yet.
-- Simple doesn't mean cutting corners: handle errors and edge cases, validate input, write tests with each step and keep the code readable.
+- Simple doesn't mean cutting corners: handle errors and edge cases, validate input, and keep the app secure. 
 - If extra complexity is justified, explain why and wait for my approval before adding it.
 
 
