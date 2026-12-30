@@ -13,8 +13,8 @@ from psycopg.rows import dict_row
 
 from app.clients.storage import media_path
 from app.security.signing_keys import SigningKeys
-from tests.support.auth_fakes import JwksServer, SigningKey
 from tests.conftest import KEY, assert_unavailable, build_app
+from tests.support.auth_fakes import JwksServer, SigningKey
 from tests.support.database import LocalDatabase
 from tests.support.storage_fakes import BUCKET_NOT_FOUND, INFO_PREFIX, StorageServer, error_reply
 
@@ -208,6 +208,22 @@ def test_values_at_the_boundaries(client: TestClient, token: str, fields: dict) 
     for name in ("text", "long_text", "external_link"):
         if name in fields:
             assert response.json()[name] == fields[name]
+
+
+def test_largest_post_fits_the_body_limit(
+    client: TestClient, token: str, upload: Callable[..., str]
+) -> None:
+    # json.dumps writes each emoji as a \uXXXX\uXXXX pair, its longest form.
+    payload = body(
+        text="\U0001f600" * 280,
+        long_text="\U0001f600" * 10_000,
+        external_link="http://a.example/" + "a" * (2048 - 17),
+        media_ids=[upload() for _ in range(4)],
+    )
+
+    response = create(client, token, payload)
+
+    assert response.status_code == 201, response.text
 
 
 SAME_ID = str(uuid.uuid4())

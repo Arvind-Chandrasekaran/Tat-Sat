@@ -12,6 +12,9 @@ from app.routes import health, media, posts
 from app.security.auth import jwks_url
 from app.security.signing_keys import SigningKeys
 
+# The largest valid post, fully JSON-escaped, is about 136 KB. Media is not sent here.
+MAX_BODY_BYTES = 256 * 1024
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -33,7 +36,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
-        title="Post Creator", lifespan=lifespan, docs_url="/api-reference"
+        title="Post Creator",
+        lifespan=lifespan,
+        docs_url="/api-reference",
+        max_body_size=MAX_BODY_BYTES,
     )
     app.state.settings = settings or load_settings()
     register_error_handlers(app)

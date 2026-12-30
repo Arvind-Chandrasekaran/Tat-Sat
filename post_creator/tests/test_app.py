@@ -1,10 +1,12 @@
+from collections.abc import Iterator
+
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from app.core.errors import AppError
-from app.main import create_app
+from app.main import MAX_BODY_BYTES, create_app
 
 SECRET = "s3cret-marker"
 
@@ -48,7 +50,7 @@ def client(valid_env: None) -> TestClient:
     return TestClient(app, raise_server_exceptions=False)
 
 
-def post_raw(client: TestClient, content: str | bytes):
+def post_raw(client: TestClient, content: str | bytes | Iterator[bytes]):
     return client.post(
         "/echo", content=content, headers={"Content-Type": "application/json"}
     )
@@ -116,6 +118,47 @@ def test_undecodable_body_uses_the_error_format(client: TestClient) -> None:
     assert response.json() == {
         "error": {"code": "bad_request", "message": "Bad Request"}
     }
+
+
+TOO_LARGE = {"error": {"code": "content_too_large", "message": "Content Too Large"}}
+
+
+def test_declared_length_over_the_limit(client: TestClient) -> None:
+    response = post_raw(client, b" " * (MAX_BODY_BYTES + 1))
+
+    # Starlette answers this one itself, in plain text.
+    assert response.status_code == 413
+    assert response.text == "Content Too Large"
+
+
+def test_chunked_body_over_the_limit(client: TestClient) -> None:
+    response = post_raw(client, iter([b" " * MAX_BODY_BYTES, b" "]))
+
+    assert "content-length" not in response.request.headers
+    assert response.status_code == 413
+    assert response.json() == TOO_LARGE
+
+
+@pytest.mark.parametrize(("extra", "status"), [(0, 200), (1, 413)])
+@pytest.mark.parametrize("chunked", [False, True])
+def test_body_at_the_limit(
+    client: TestClient, chunked: bool, extra: int, status: int
+) -> None:
+    content = b"{}".ljust(MAX_BODY_BYTES + extra)
+
+    response = post_raw(client, iter([content]) if chunked else content)
+
+    assert response.status_code == status
+
+
+@pytest.mark.parametrize(("method", "path"), [("GET", "/health"), ("POST", "/posts")])
+def test_oversized_body_is_refused_first(
+    client: TestClient, method: str, path: str
+) -> None:
+    # No token and no database: the size is checked before either is needed.
+    response = client.request(method, path, content=b" " * (MAX_BODY_BYTES + 1))
+
+    assert response.status_code == 413
 
 
 def test_not_found(client: TestClient) -> None:

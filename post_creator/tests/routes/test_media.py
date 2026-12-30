@@ -11,8 +11,8 @@ from fastapi.testclient import TestClient
 from app.clients import storage as app_storage
 from app.clients.storage import media_path
 from app.security.signing_keys import SigningKeys
-from tests.support.auth_fakes import JwksServer, SigningKey
 from tests.conftest import KEY, assert_unavailable, build_app
+from tests.support.auth_fakes import JwksServer, SigningKey
 from tests.support.database import LocalDatabase
 from tests.support.storage_fakes import SIGN_PREFIX, TOKEN, StorageServer
 

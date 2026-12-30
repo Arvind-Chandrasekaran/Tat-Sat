@@ -62,7 +62,7 @@ The test folders mirror `app/`. Shared helpers are in `support/`.
 
 | Test file | What it checks |
 | --- | --- |
-| `test_app.py` | Health check, API docs path, and the shared error format |
+| `test_app.py` | Health check, API docs path, the shared error format, and the request size limit |
 | `core/test_config.py` | Missing or bad settings stop startup without revealing secrets |
 | `security/test_auth.py` | Forged, expired or invalid tokens; inactive users; key caching; database and key outages |
 | `routes/test_media.py` | Upload URLs: correct path, login required, Storage outages, no leaked secrets |

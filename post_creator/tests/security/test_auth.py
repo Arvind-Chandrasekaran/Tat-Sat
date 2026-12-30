@@ -24,8 +24,8 @@ from app.main import create_app
 from app.security import signing_keys
 from app.security.auth import CurrentUserId, auth_url, jwks_url
 from app.security.signing_keys import SigningKeys
-from tests.support.auth_fakes import ISSUER, JwksServer, SigningKey
 from tests.conftest import VALID_ENV
+from tests.support.auth_fakes import ISSUER, JwksServer, SigningKey
 from tests.support.database import LocalDatabase
 
 Session = Annotated[AsyncSession, Depends(get_session)]
