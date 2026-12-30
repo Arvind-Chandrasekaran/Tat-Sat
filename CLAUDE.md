@@ -73,6 +73,7 @@ Work on one node only. Finish and improve it before moving to the next.
 - List the files the node needs and what each one does.
 - Then build them in top-down order. 
 - Before each step, explain what you are about to write and why. After it, say how to check it works, then stop until I say to continue.
+- Take a clean and simple modular approach to splitting the files.   
 
 ### Explanations
 
