@@ -17,13 +17,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import database as app_database
-from app import signing_keys
-from app.auth import CurrentUserId, auth_url, jwks_url
-from app.config import Settings
-from app.database import get_session
+from app.clients import database as app_database
+from app.security import signing_keys
+from app.security.auth import CurrentUserId, auth_url, jwks_url
+from app.core.config import Settings
+from app.clients.database import get_session
 from app.main import create_app
-from app.signing_keys import SigningKeys
+from app.security.signing_keys import SigningKeys
 from tests.auth_fakes import ISSUER, JwksServer, SigningKey
 from tests.conftest import VALID_ENV
 from tests.database import LocalDatabase

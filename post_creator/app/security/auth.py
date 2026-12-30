@@ -9,9 +9,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
-from app.errors import AppError
-from app.signing_keys import SigningKeys, SigningKeysUnavailable
+from app.clients.database import get_session
+from app.core.errors import AppError
+from app.security.signing_keys import SigningKeys, SigningKeysUnavailable
 from models import User, UserStatus
 
 ALGORITHMS = ["ES256"]

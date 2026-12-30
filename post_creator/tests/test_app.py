@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict, field_validator
 
-from app.errors import AppError
+from app.core.errors import AppError
 from app.main import create_app
 
 SECRET = "s3cret-marker"
@@ -59,6 +59,11 @@ def test_health(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_api_docs_path(client: TestClient) -> None:
+    assert client.get("/api-reference").status_code == 200
+    assert client.get("/docs").status_code == 404
 
 
 def test_app_error(client: TestClient) -> None:

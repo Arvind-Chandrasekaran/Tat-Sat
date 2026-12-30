@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from app.config import ENV_FILE, ConfigError, Settings, load_settings
+from app.core.config import ENV_FILE, ConfigError, Settings, load_settings
 from app.main import create_app
 from tests.conftest import VALID_ENV
 

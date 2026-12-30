@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
-from app.auth import CurrentUserId
+from app.security.auth import CurrentUserId
 
 router = APIRouter(prefix="/media")
 
@@ -22,6 +22,11 @@ def media_path(user_id: UUID, media_id: UUID) -> str:
     Always built here from the caller's own ID, so clients cannot name other paths.
     """
     return f"{user_id}/{media_id}"
+
+
+def media_id_from_path(path: str) -> UUID:
+    """The reverse of media_path."""
+    return UUID(path.rpartition("/")[2])
 
 
 @router.post("/upload-url", status_code=201)

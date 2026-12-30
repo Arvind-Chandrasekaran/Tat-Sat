@@ -2,88 +2,25 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import SecretStr
 
-from app import storage as app_storage
-from app.config import Settings
-from app.main import create_app
-from app.media import media_path
-from app.signing_keys import SigningKeys
-from app.storage import Storage
+from app.clients import storage as app_storage
+from app.clients.storage import media_path
+from app.security.signing_keys import SigningKeys
 from tests.auth_fakes import JwksServer, SigningKey
-from tests.conftest import VALID_ENV
+from tests.conftest import KEY, assert_unavailable, build_app
 from tests.database import LocalDatabase
 from tests.storage_fakes import SIGN_PREFIX, TOKEN, StorageServer
-
-KEY = "sb_secret_s3cret-service-key"
-
-
-@pytest.fixture
-def server(jwks: JwksServer) -> Iterator[StorageServer]:
-    # The jwks fixture has already removed any proxy settings.
-    server = StorageServer()
-    yield server
-    server.close()
-
-
-def build_app(database: LocalDatabase, **overrides: str):
-    values = {name.lower(): value for name, value in VALID_ENV.items()}
-    return create_app(
-        Settings(**values | {"database_url": database.service_url} | overrides)
-    )
-
-
-@pytest.fixture
-def connect(
-    database: LocalDatabase, jwks: JwksServer
-) -> Iterator[Callable[..., TestClient]]:
-    """Start the app with its Storage client pointed at the given URL."""
-    opened = []
-
-    def start(url: str, key: str = KEY) -> TestClient:
-        client = TestClient(build_app(database), raise_server_exceptions=False)
-        client.__enter__()
-        storage = Storage(url, SecretStr(key))
-        opened.append((client, storage))
-        client.app.state.signing_keys = SigningKeys(jwks.url)
-        client.app.state.storage = storage
-        return client
-
-    yield start
-    for client, storage in opened:
-        client.portal.call(storage.close)
-        client.__exit__(None, None, None)
-
-
-@pytest.fixture
-def client(connect: Callable[..., TestClient], server: StorageServer) -> TestClient:
-    return connect(server.url)
-
-
-@pytest.fixture
-def user(make_user: Callable[..., uuid.UUID]) -> uuid.UUID:
-    return make_user()
 
 
 def upload_url(client: TestClient, token: str):
     return client.post(
         "/media/upload-url", headers={"Authorization": f"Bearer {token}"}
     )
-
-
-def assert_unavailable(response) -> None:
-    assert response.status_code == 503, response.text
-    assert response.json() == {
-        "error": {
-            "code": "storage_unavailable",
-            "message": "The service is temporarily unavailable.",
-        }
-    }
 
 
 def assert_no_secrets(text: str) -> None:
