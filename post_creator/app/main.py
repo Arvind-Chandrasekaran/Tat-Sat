@@ -50,7 +50,3 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return app
 
 
-"""
-Run the application with : PYTHONPATH=../database .venv/bin/uvicorn app.main:create_app --factory --reload
-This enables it access the modules in ../database directory 
-"""
