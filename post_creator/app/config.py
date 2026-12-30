@@ -1,3 +1,8 @@
+"""
+Contains the startup configurations that ensure that requires details like database and object storage secrets are present.
+"""
+
+
 from pathlib import Path
 from typing import Annotated
 
