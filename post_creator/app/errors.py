@@ -8,11 +8,19 @@ from starlette.exceptions import HTTPException
 
 class AppError(Exception):
 
-    def __init__(self, status_code: int, code: str, message: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
+        self.headers = headers
 
 
 def _error_response(
@@ -41,7 +49,9 @@ def _field_name(location: tuple[str | int, ...]) -> str:
 
 
 async def _handle_app_error(request: Request, exc: AppError) -> JSONResponse:
-    return _error_response(exc.status_code, exc.code, exc.message)
+    return _error_response(
+        exc.status_code, exc.code, exc.message, headers=exc.headers
+    )
 
 
 async def _handle_validation_error(
