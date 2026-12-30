@@ -1,7 +1,19 @@
+# Tat-Sat
+Tat-Sat is a social media app that replaces the endless scroll-down feed with a knowledge graph. Each post is a node, and the app shows posts related to the one you are reading. Instead of scrolling, you move from one post to the next and follow ideas down a rabbit hole, exploring a topic in depth.
+
+AI creates the links between posts and evaluates the quality of the discourse, so the connections you see are meaningful and the conversation stays informed.
+
+
+
 # System Design
+<<<<<<< HEAD
 ![Project Screenshot](readme/system_design.jpg)
 
-## Cybersec Audit
+
+
+
+
+# Cybersec Audit
 
 **Result:** 0 Critical / 0 High / 8 Medium / 3 Low
 
@@ -42,3 +54,5 @@
 ### To-Do in future
 
 Live Supabase, Redis, object storage, deployed API, or runtime proxy to be pentested. Runtime RLS, CSP headers, Redis/TLS, bucket visibility, log retention, and signed-URL expiry to be verified.
+=======
+
