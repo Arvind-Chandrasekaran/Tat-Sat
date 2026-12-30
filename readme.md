@@ -53,5 +53,4 @@ AI creates the links between posts and evaluates the quality of the discourse, s
 ### To-Do in future
 
 Live Supabase, Redis, object storage, deployed API, or runtime proxy to be pentested. Runtime RLS, CSP headers, Redis/TLS, bucket visibility, log retention, and signed-URL expiry to be verified.
-=======
 
