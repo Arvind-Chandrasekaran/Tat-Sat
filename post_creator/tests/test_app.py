@@ -1,119 +1,155 @@
-"""Startup settings, the health check and the error format every endpoint shares."""
-
 import pytest
-from fastapi import APIRouter
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, field_validator
 
-from app.config import Settings
 from app.errors import AppError
 from app.main import create_app
 
-VALID = {
-    "database_url": "postgresql://user:db-secret@localhost:5432/postgres",
-    "supabase_project_url": "https://example.supabase.co",
-    "supabase_service_key": "key-secret",
-}
-
-
-def settings(**changes) -> Settings:
-    return Settings(_env_file=None, **{**VALID, **changes})
-
-
-class Teapot(AppError):
-    status, code, message = 418, "teapot", "I am a teapot."
+SECRET = "s3cret-marker"
 
 
 class Body(BaseModel):
+    """Throwaway request model to exercise the validation handler."""
+
     model_config = ConfigDict(extra="forbid")
-    size: int
+
+    count: int = 0
+    word: str = ""
+    tags: dict[str, int] = {}
+
+    @field_validator("word")
+    @classmethod
+    def reject_word(cls, value: str) -> str:
+        # Puts the input in both msg and ctx.
+        raise ValueError(f"bad word {value}")
 
 
 @pytest.fixture
-def client():
-    routes = APIRouter()
+def client(valid_env: None) -> TestClient:
+    app = create_app()
 
-    @routes.get("/teapot")
-    async def teapot():
-        raise Teapot
+    @app.post("/echo")
+    async def echo(body: Body) -> None:
+        return None
 
-    @routes.get("/crash")
-    async def crash():
-        raise RuntimeError("internal detail")
+    @app.get("/expected")
+    async def expected() -> None:
+        raise AppError(409, "already_exists", "It already exists.")
 
-    @routes.post("/body")
-    async def body(body: Body):
-        return body
+    @app.get("/unexpected")
+    async def unexpected() -> None:
+        raise RuntimeError(SECRET)
 
-    app = create_app(settings())
-    app.include_router(routes)
-    with TestClient(app, raise_server_exceptions=False) as client:
-        yield client
+    @app.get("/http-error")
+    async def http_error() -> None:
+        raise HTTPException(401, detail=SECRET, headers={"WWW-Authenticate": "Bearer"})
+
+    return TestClient(app, raise_server_exceptions=False)
 
 
-def test_health(client):
+def post_raw(client: TestClient, content: str | bytes):
+    return client.post(
+        "/echo", content=content, headers={"Content-Type": "application/json"}
+    )
+
+
+def test_health(client: TestClient) -> None:
     response = client.get("/health")
-    assert (response.status_code, response.json()) == (200, {"status": "ok"})
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
 
 
-def test_expected_errors_use_their_status_and_code(client):
-    response = client.get("/teapot")
-    assert response.status_code == 418
-    assert response.json() == {"error": {"code": "teapot", "message": "I am a teapot."}}
+def test_app_error(client: TestClient) -> None:
+    response = client.get("/expected")
+
+    assert response.status_code == 409
+    assert response.json() == {
+        "error": {"code": "already_exists", "message": "It already exists."}
+    }
 
 
-def test_unexpected_errors_do_not_reveal_details(client):
-    response = client.get("/crash")
-    assert response.status_code == 500
-    assert response.json()["error"]["code"] == "internal_error"
-    assert "internal detail" not in response.text
+def test_validation_error_lists_fields_without_values(client: TestClient) -> None:
+    response = client.post(
+        "/echo", json={"count": SECRET, "word": SECRET, "other": SECRET}
+    )
 
-
-def test_invalid_input_names_the_field_but_does_not_echo_the_value(client):
-    response = client.post("/body", json={"size": "submitted-value"})
     assert response.status_code == 422
+    assert SECRET not in response.text
     error = response.json()["error"]
     assert error["code"] == "invalid_request"
-    assert [field["field"] for field in error["fields"]] == ["body.size"]
-    assert "submitted-value" not in response.text
-
-
-@pytest.mark.parametrize("content", ["{not json", "", '{"size": 1, "\\ud800": 1}'])
-def test_malformed_bodies_are_rejected(client, content):
-    response = client.post(
-        "/body", content=content, headers={"Content-Type": "application/json"}
-    )
-    assert response.status_code == 422
-    assert response.json()["error"]["code"] == "invalid_request"
-
-
-def test_routing_errors_use_the_same_format(client):
-    missing, wrong_method = client.get("/missing"), client.post("/health")
-    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "not_found")
-    assert wrong_method.status_code == 405
-    assert wrong_method.json()["error"]["code"] == "method_not_allowed"
-    assert "GET" in wrong_method.headers["allow"]
+    assert error["fields"] == [
+        {"field": "body.count", "reason": "int_parsing"},
+        {"field": "body.word", "reason": "value_error"},
+        {"field": "body.other", "reason": "extra_forbidden"},
+    ]
 
 
 @pytest.mark.parametrize(
-    "changes",
+    "content",
     [
-        {"database_url": "not a url"},
-        {"database_url": "mysql://user:db-secret@localhost/x"},
-        {"supabase_project_url": "http://example.supabase.co"},
-        {"supabase_service_key": ""},
+        f'{{"count": "{SECRET}",',
+        f'"{SECRET}"',
+        r'{"\ud800": 1}',
+        r'{"tags": {"\udfff": "x"}}',
+        r'{"count": "\ud800"}',
     ],
 )
-def test_bad_settings_stop_startup_without_printing_secrets(changes):
-    with pytest.raises(ValidationError) as caught:
-        settings(**changes)
-    assert "secret" not in str(caught.value)
+def test_awkward_bodies_give_422(client: TestClient, content: str) -> None:
+    response = post_raw(client, content)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_request"
+    assert SECRET not in response.text
 
 
-def test_missing_settings_stop_startup_without_printing_secrets(monkeypatch):
-    monkeypatch.delenv("SUPABASE_SERVICE_KEY", raising=False)
-    monkeypatch.setenv("DATABASE_URL", VALID["database_url"])
-    with pytest.raises(ValidationError) as caught:
-        Settings(_env_file=None)
-    assert "supabase_service_key" in str(caught.value)
-    assert "db-secret" not in str(caught.value)
+def test_undecodable_body_uses_the_error_format(client: TestClient) -> None:
+    response = post_raw(client, b'{"word": "\xff"}')
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "error": {"code": "bad_request", "message": "Bad Request"}
+    }
+
+
+def test_not_found(client: TestClient) -> None:
+    response = client.get("/nope")
+
+    assert response.status_code == 404
+    assert response.json() == {"error": {"code": "not_found", "message": "Not Found"}}
+
+
+def test_method_not_allowed_keeps_allow_header(client: TestClient) -> None:
+    response = client.post("/health")
+
+    assert response.status_code == 405
+    assert "GET" in response.headers["Allow"]
+    assert response.json()["error"]["code"] == "method_not_allowed"
+
+
+def test_http_error_keeps_headers_and_drops_detail(client: TestClient) -> None:
+    response = client.get("/http-error")
+
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+    assert response.json()["error"]["code"] == "unauthorized"
+    assert SECRET not in response.text
+
+
+def test_unexpected_error_is_generic(client: TestClient) -> None:
+    response = client.get("/unexpected")
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "error": {
+            "code": "internal_error",
+            "message": "An unexpected error occurred.",
+        }
+    }
+
+
+def test_unexpected_error_still_reaches_the_server(client: TestClient) -> None:
+    # The server logs whatever is re-raised to it.
+    with pytest.raises(RuntimeError, match=SECRET):
+        TestClient(client.app).get("/unexpected")

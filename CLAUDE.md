@@ -24,6 +24,11 @@ Build an MVP for an early-stage startup: a social media platform similar to Twit
 - **Object storage:** Supabase Storage accessed trhough Supabase Client.
 
 
+### Details realted to tech stack 
+- FastAPI the built-in /docs change to /api-reference 
+
+
+
 
 ## Scope: ignore the existing services
 
