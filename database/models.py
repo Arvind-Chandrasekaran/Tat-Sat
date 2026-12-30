@@ -83,6 +83,7 @@ class PostMediaStatus(enum.Enum):
     ACTIVE = "active"
     REJECTED = "rejected"
     PENDING = "pending"
+    DELETED = "deleted"
 
 
 def pg_enum(cls: type[enum.Enum], name: str) -> Enum:

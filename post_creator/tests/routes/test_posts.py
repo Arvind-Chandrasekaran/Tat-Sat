@@ -552,14 +552,18 @@ def test_retry_returns_the_original(
             [payload["id"]],
         )
         admin.execute(
-            "UPDATE domain.post_media SET post_media_status = 'rejected'"
+            "UPDATE domain.post_media SET post_media_status = (CASE display_order"
+            " WHEN 1 THEN 'rejected' ELSE 'deleted' END)::domain.post_media_status"
             " WHERE post_id = %s",
             [payload["id"]],
         )
     response = create(client, token, payload)
     assert response.status_code == 200
     assert response.json()["status"] == "rejected"
-    assert {item["status"] for item in response.json()["media"]} == {"rejected"}
+    assert [item["status"] for item in response.json()["media"]] == [
+        "rejected",
+        "deleted",
+    ]
 
 
 @pytest.mark.parametrize("visibility", ["public", "private"])

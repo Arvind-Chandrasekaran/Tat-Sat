@@ -10,7 +10,8 @@ ALTER TYPE domain.media_type OWNER TO postgres;
 CREATE TYPE domain.post_media_status AS ENUM (
     'active',
     'rejected',
-    'pending'
+    'pending',
+    'deleted'
 );
 ALTER TYPE domain.post_media_status OWNER TO postgres;
 CREATE TYPE domain.post_status AS ENUM (
