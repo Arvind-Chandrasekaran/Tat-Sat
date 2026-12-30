@@ -6,7 +6,6 @@ AI creates the links between posts and evaluates the quality of the discourse, s
 
 
 # System Design
-<<<<<<< HEAD
 ![Project Screenshot](readme/system_design.jpg)
 
 
