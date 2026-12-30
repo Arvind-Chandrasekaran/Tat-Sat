@@ -22,6 +22,7 @@ Build an MVP for an early-stage startup: a social media platform similar to Twit
 - **Messaging queue:** Redis hostes on Railway
 - **Database:** PostgreSQL hosted on Supabase, accessed through SQLAlchemy, with schema changes managed by Alembic migrations.
 - **Object storage:** Supabase Storage accessed trhough Supabase Client Library.
+- **for any Supabase Call:** Supabase Client Library
 
 
 ### Details realted to tech stack 
