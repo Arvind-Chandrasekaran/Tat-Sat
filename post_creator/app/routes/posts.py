@@ -20,10 +20,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.security.auth import CurrentUserId
 from app.clients.database import get_session
-from app.core.errors import AppError
 from app.clients.storage import Storage, media_id_from_path, media_path
+from app.core.errors import AppError
+from app.security.auth import CurrentUserId
 from models import (
     MediaType,
     Post,

@@ -7,13 +7,13 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from app.clients.storage import Storage
 from app.core.config import Settings
 from app.main import create_app
 from app.security.signing_keys import SigningKeys
-from app.clients.storage import Storage
-from tests.auth_fakes import JwksServer, SigningKey
-from tests.database import LocalDatabase, build_database
-from tests.storage_fakes import StorageServer
+from tests.support.auth_fakes import JwksServer, SigningKey
+from tests.support.database import LocalDatabase, build_database
+from tests.support.storage_fakes import StorageServer
 
 # Importing the shared models must not write into database/.
 sys.dont_write_bytecode = True
@@ -47,7 +47,7 @@ def database() -> LocalDatabase:
         return build_database()
     except Exception as exc:
         pytest.fail(
-            f"Cannot build the test database (see tests/database.py): {exc}",
+            f"Cannot build the test database (see tests/support/database.py): {exc}",
             pytrace=False,
         )
 

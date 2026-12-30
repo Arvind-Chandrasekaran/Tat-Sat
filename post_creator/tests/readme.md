@@ -28,7 +28,8 @@ which the migrations need. Wait a few seconds before the next step.
 ```
 
 The full run takes about 3 minutes. To run one file, add its path, for example
-`tests/test_posts.py`. `test_app.py` and `test_config.py` don't need the database.
+`tests/routes/test_posts.py`. `test_app.py` and `core/test_config.py` don't need the
+database.
 
 **3. Delete the database**
 
@@ -42,7 +43,7 @@ next run: each run rebuilds the test database.
 ## How the database schema is created
 
 The container starts empty. The first test that needs the database triggers
-`build_database()` in `tests/database.py`, which:
+`build_database()` in `tests/support/database.py`, which:
 
 1. Drops any old `post_creator_test` database and creates a new one.
 2. Creates the `postgres` and `service_role` roles, which Supabase normally provides.
@@ -57,18 +58,20 @@ It refuses any database address that isn't on your machine.
 
 ## What each file does
 
+The test folders mirror `app/`. Shared helpers are in `support/`.
+
 | Test file | What it checks |
 | --- | --- |
 | `test_app.py` | Health check, API docs path, and the shared error format |
-| `test_config.py` | Missing or bad settings stop startup without revealing secrets |
-| `test_auth.py` | Forged, expired or invalid tokens; inactive users; key caching; database and key outages |
-| `test_media.py` | Upload URLs: correct path, login required, Storage outages, no leaked secrets |
-| `test_posts.py` | Creating posts: validation, parents, media, retries, simultaneous requests, rollback |
+| `core/test_config.py` | Missing or bad settings stop startup without revealing secrets |
+| `security/test_auth.py` | Forged, expired or invalid tokens; inactive users; key caching; database and key outages |
+| `routes/test_media.py` | Upload URLs: correct path, login required, Storage outages, no leaked secrets |
+| `routes/test_posts.py` | Creating posts: validation, parents, media, retries, simultaneous requests, rollback |
 
 | Support file | What it provides |
 | --- | --- |
 | `conftest.py` | Shared fixtures: settings, test client, users and signing key |
-| `database.py` | Builds the test database |
-| `auth_fakes.py` | Test tokens and a fake public key endpoint |
-| `storage_fakes.py` | A fake Supabase Storage server |
+| `support/database.py` | Builds the test database |
+| `support/auth_fakes.py` | Test tokens and a fake public key endpoint |
+| `support/storage_fakes.py` | A fake Supabase Storage server |
 

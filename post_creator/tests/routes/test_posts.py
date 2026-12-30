@@ -13,10 +13,10 @@ from psycopg.rows import dict_row
 
 from app.clients.storage import media_path
 from app.security.signing_keys import SigningKeys
-from tests.auth_fakes import JwksServer, SigningKey
+from tests.support.auth_fakes import JwksServer, SigningKey
 from tests.conftest import KEY, assert_unavailable, build_app
-from tests.database import LocalDatabase
-from tests.storage_fakes import BUCKET_NOT_FOUND, INFO_PREFIX, StorageServer, error_reply
+from tests.support.database import LocalDatabase
+from tests.support.storage_fakes import BUCKET_NOT_FOUND, INFO_PREFIX, StorageServer, error_reply
 
 SECRET = "s3cret-marker"
 

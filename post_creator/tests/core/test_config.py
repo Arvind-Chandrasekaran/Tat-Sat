@@ -88,4 +88,4 @@ def test_env_file_is_a_fallback_and_extras_are_ignored(
 
 
 def test_env_file_path_does_not_depend_on_working_directory() -> None:
-    assert ENV_FILE == Path(__file__).resolve().parent.parent / ".env"
+    assert ENV_FILE == Path(__file__).resolve().parents[2] / ".env"

@@ -15,7 +15,7 @@ from pathlib import Path
 import psycopg
 from sqlalchemy.engine import URL, make_url
 
-DATABASE_DIR = Path(__file__).resolve().parents[2] / "database"
+DATABASE_DIR = Path(__file__).resolve().parents[3] / "database"
 ADMIN_URL = os.environ.get(
     "TEST_DATABASE_ADMIN_URL",
     "postgresql://supabase_admin:test@127.0.0.1:55437/postgres",

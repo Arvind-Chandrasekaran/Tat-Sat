@@ -1,3 +1,7 @@
+"""
+It defines the error tyes that must raised by the route handlers for different scenarios. 
+"""
+
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request
