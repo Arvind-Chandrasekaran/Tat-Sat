@@ -1,0 +1,8 @@
+# Block everything, then allow only what the image needs. This keeps .env files out.
+*
+!post_creator/requirements.txt
+!post_creator/app
+!database/models.py
+**/__pycache__
+**/.env*
+**/*.md
