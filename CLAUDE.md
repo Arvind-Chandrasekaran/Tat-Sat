@@ -61,7 +61,8 @@ Do not commit any secret of the project from Supabase, deployment, or any other 
 
 ## Claude Code Workflow
 
-Build every feature top-down, one step at a time: explain, wait for my reply, then implement. Never build a whole feature or service in one go.
+Build every feature top-down, one step at a time: explain, wait for my reply, then implement. 
+Never build a whole feature or service in one go.
 
 ### 1. High-level design (no code)
 
@@ -85,6 +86,7 @@ Work on one node only. Finish and improve it before moving to the next.
 ### Explanations
 
 Keep them crisp and quick: the options, the one you recommend, and the reason in a few lines. Cover the choices that matter, in terms of engineering principles.
+Do not make any silent assumptions about HLD or LLD. 
 
 ### Simplicity
 
