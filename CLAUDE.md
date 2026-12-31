@@ -70,6 +70,7 @@ Never build a whole feature or service in one go.
 - Mark each node as *to build* or *already exists*. Existing infrastructure (Supabase Storage, the Supabase database) is used, not rebuilt.
 - Justify the design choices and propose the order of implementation.
 - Stop. I give my opinion if needed. Implement only after I approve.
+- Do not make any silent assumptions. 
 
 ### 2. Implement one node at a time
 
@@ -78,6 +79,7 @@ Work on one node only. Finish and improve it before moving to the next.
 ### 3. Low-level design within a node
 
 - List the files the node needs and what each one does.
+- Do not make any silent assumptions. 
 - Then build them in top-down order. 
 - Before each step, explain what you are about to write and why. After it, say how to check it works, then stop until I say to continue.
 - Take a clean and simple modular approach to splitting the files.   
@@ -86,7 +88,7 @@ Work on one node only. Finish and improve it before moving to the next.
 ### Explanations
 
 Keep them crisp and quick: the options, the one you recommend, and the reason in a few lines. Cover the choices that matter, in terms of engineering principles.
-Do not make any silent assumptions about HLD or LLD. 
+
 
 ### Simplicity
 
