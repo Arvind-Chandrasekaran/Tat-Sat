@@ -41,13 +41,11 @@ Do not read, modify, extend, import from, or use it as a reference or pattern. T
 Do not copy code from the old services, even where it looks useful. If the user asks about the old services, answer only from what they say and what is in the file they point to.
 Do not delete or move old files without explicit approval.
 
-### What the old services do (context only)
-
-- **`post_creation/`**: takes a post from the user and pushes it into the post creation messaging queue (Redis).
-- **`post_verifier/`**: takes the post from the messaging queue and stores it in the database.
-- **`post_media_uploader/`**: takes the post's media from the frontend and uploads it to Supabase object storage.
 
 The implementation style of these services is **not** a pattern to follow. Do not reuse their structure, naming, or code style in new work. Design new features from the priorities in section 5.
+
+
+
 
 
 
