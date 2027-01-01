@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Annotated
 
 import jwt
+import psycopg
 import pytest
 from cryptography.hazmat.primitives import serialization
 from fastapi import Depends
@@ -419,6 +420,20 @@ def test_status_is_checked_on_every_request(
         )
 
     assert_error(get(client, token), 403, "user_not_active")
+
+
+def test_role_reads_only_user_id_and_status(
+    database: LocalDatabase, user: uuid.UUID
+) -> None:
+    with psycopg.connect(database.service_url, autocommit=True) as service:
+        row = service.execute(
+            "SELECT id, status FROM domain.users WHERE id = %s", [user]
+        ).fetchone()
+        assert row == (user, "active")
+
+        for columns in ("username", "created_at", "*"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                service.execute(f"SELECT {columns} FROM domain.users")
 
 
 @pytest.mark.parametrize("path", ["/bad-sql", "/forbidden-sql"])
